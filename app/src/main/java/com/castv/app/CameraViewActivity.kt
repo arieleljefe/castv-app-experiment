@@ -4,6 +4,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.SurfaceView
 import android.view.View
@@ -16,21 +18,20 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.media3.common.MediaItem
-import androidx.media3.common.PlaybackException
-import androidx.media3.common.Player
-import androidx.media3.common.VideoSize
-import androidx.media3.exoplayer.DefaultLoadControl
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.rtsp.RtspMediaSource
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.MediaPlayer
+import org.videolan.libvlc.interfaces.IVLCVout
 
 /**
- * [CAMARAS-1] Directo de una cámara RTSP a pantalla completa (Media3 RTSP, flujo por TCP). Solo se reproduce mientras la
- * pantalla está visible (al salir se libera el reproductor). No se manda nada a la TV desde aquí.
+ * [CAMARAS-1] Directo de una cámara RTSP a pantalla completa. [VLC-1] En el experimento el motor es libvlc (LGPL 2.1),
+ * con flujo por TCP y buffer corto; Media3 ya no se usa aquí. Solo se reproduce mientras la pantalla está visible
+ * (al salir se libera todo). No se manda nada a la TV desde aquí.
  */
 class CameraViewActivity : CastvActivity() {
 
-    private var player: ExoPlayer? = null
+    private var libVlc: LibVLC? = null
+    private var player: MediaPlayer? = null
     private var cam: Cameras.Cam? = null
     private lateinit var rootView: FrameLayout
     private lateinit var surface: SurfaceView
@@ -38,6 +39,10 @@ class CameraViewActivity : CastvActivity() {
     private lateinit var qualityBtn: TextView
     private var vw = 0f
     private var vh = 0f
+    private val ui = Handler(Looper.getMainLooper())
+    private var gen = 0            // [VLC-1] número de intento: los eventos de un intento viejo se ignoran
+    private var playing = false
+    private val timeout = Runnable { onTimeout() }
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
@@ -127,42 +132,29 @@ class CameraViewActivity : CastvActivity() {
 
     override fun onStart() {
         super.onStart()
-        guardPlaybackThread()
         if (cam != null) start()
     }
 
     override fun onStop() {
         release()
-        Thread.setDefaultUncaughtExceptionHandler(prevHandler)   // [CAMARAS-5]
         super.onStop()
     }
 
-    private var prevHandler: Thread.UncaughtExceptionHandler? = null
-
-    /**
-     * [CAMARAS-5] Con la descripción (SDP) de algunas cámaras, el lector RTSP de Media3 1.3.1 falla DENTRO de su hilo
-     * («ExoPlayer:Playback») con una excepción que no se puede atrapar desde el reproductor y cerraba toda la app.
-     * Mientras esta pantalla está visible, ese fallo se convierte en un aviso; cualquier otro error sigue el camino normal.
-     */
-    private fun guardPlaybackThread() {
-        val prev = Thread.getDefaultUncaughtExceptionHandler()
-        prevHandler = prev
-        Thread.setDefaultUncaughtExceptionHandler(Thread.UncaughtExceptionHandler { t, e ->
-            if (t.name.startsWith("ExoPlayer") && !isFinishing && !isDestroyed) {
-                DebugLog.add("CAMARA: fallo interno del lector RTSP · " + DebugLog.redact(e.javaClass.simpleName + ": " + (e.message ?: "").replace('\n', ' ').take(100)))
-                runOnUiThread {
-                    release()
-                    showStatus("Esta cámara envía datos que el lector de video de CASTV no entiende (pasa con algunas Yoosee).\nPor ahora no se puede abrir su directo aquí.")
-                }
-            } else {
-                prev?.uncaughtException(t, e)
-            }
-        })
-    }
-
+    /** [VLC-1] Libera el reproductor y libvlc (en este orden) y cancela el aviso de espera. */
     private fun release() {
-        try { player?.release() } catch (e: Exception) { DebugLog.err("CAMARA liberar", e) }
+        gen++
+        ui.removeCallbacks(timeout)
+        val mp = player
+        val lv = libVlc
         player = null
+        libVlc = null
+        if (mp != null) {
+            try { mp.setEventListener(null) } catch (e: Exception) { DebugLog.err("CAMARA eventos", e) }
+            try { mp.stop() } catch (e: Exception) { DebugLog.err("CAMARA parar", e) }
+            try { mp.vlcVout.detachViews() } catch (e: Exception) { DebugLog.err("CAMARA vout", e) }
+            try { mp.release() } catch (e: Exception) { DebugLog.err("CAMARA liberar", e) }
+        }
+        try { lv?.release() } catch (e: Exception) { DebugLog.err("CAMARA libvlc", e) }
     }
 
     private fun showStatus(text: String?) {
@@ -201,87 +193,118 @@ class CameraViewActivity : CastvActivity() {
             lp.width = nw
             lp.height = nh
             surface.layoutParams = lp
+            try { player?.vlcVout?.setWindowSize(nw, nh) } catch (e: Exception) { DebugLog.err("CAMARA ventana", e) }
+        }
+    }
+
+    /** [VLC-1] libvlc avisa del tamaño real del video (y de la forma del píxel) para ajustar la superficie. */
+    private val layoutListener = IVLCVout.OnNewVideoLayoutListener { _, _, _, visW, visH, sarNum, sarDen ->
+        if (visW > 0 && visH > 0) {
+            var wf = visW.toFloat()
+            if (sarNum > 0 && sarDen > 0) wf = wf * sarNum / sarDen
+            vw = wf
+            vh = visH.toFloat()
+            runOnUiThread { fit() }
         }
     }
 
     private fun start() {
         val c = cam ?: return
         release()
+        val myGen = ++gen
+        playing = false
         showStatus("Conectando…")
-        DebugLog.add("CAMARA: conectando " + Cameras.safeUrl(c))   // sin usuario ni clave
+        DebugLog.add("CAMARA: conectando con libvlc " + Cameras.safeUrl(c))   // sin usuario ni clave
         try {
-            val lc = DefaultLoadControl.Builder().setBufferDurationsMs(500, 2000, 250, 500).build()
-            val p = ExoPlayer.Builder(this).setLoadControl(lc).build()
-            p.addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_READY) showStatus(null)
-                    else if (playbackState == Player.STATE_BUFFERING) showStatus("Conectando…")
-                }
-
-                override fun onVideoSizeChanged(videoSize: VideoSize) {
-                    if (videoSize.width > 0 && videoSize.height > 0) {
-                        vw = videoSize.width * (if (videoSize.pixelWidthHeightRatio > 0f) videoSize.pixelWidthHeightRatio else 1f)
-                        vh = videoSize.height.toFloat()
-                        fit()
-                    }
-                }
-
-                override fun onPlayerError(error: PlaybackException) {
-                    val det = detail(error)   // [CAMARAS-2] sin usuario ni clave (DebugLog.redact)
-                    DebugLog.add("CAMARA: error " + error.errorCodeName + " · " + det)
-                    showStatus(explain(error) + "\n\n" + error.errorCodeName.removePrefix("ERROR_CODE_") + "\n" + det)
-                }
-            })
-            p.setVideoSurfaceView(surface)
-            val src = RtspMediaSource.Factory()
-                .setForceUseRtpTcp(true)
-                .setTimeoutMs(8000L)
-                .createMediaSource(MediaItem.fromUri(Uri.parse(Cameras.playUrl(c))))
-            p.setMediaSource(src)
-            p.prepare()
-            p.playWhenReady = true
-            player = p
+            val opts = arrayListOf("--rtsp-tcp", "--network-caching=500", "-vv")
+            val lv = LibVLC(this, opts)
+            libVlc = lv
+            val mp = MediaPlayer(lv)
+            player = mp
+            mp.setEventListener { ev -> ui.post { onVlcEvent(ev, myGen) } }
+            val vout = mp.vlcVout
+            vout.setVideoView(surface)
+            vout.attachViews(layoutListener)
+            vout.setWindowSize(rootView.width, rootView.height)
+            mp.aspectRatio = null
+            mp.scale = 0f
+            val m = Media(lv, Uri.parse(Cameras.playUrl(c)))
+            m.setHWDecoderEnabled(true, false)
+            m.addOption(":rtsp-tcp")
+            m.addOption(":network-caching=500")
+            mp.media = m
+            m.release()
+            mp.play()
+            ui.postDelayed(timeout, 15000L)
         } catch (e: Exception) {
             DebugLog.err("CAMARA abrir", e)
-            showStatus("No se pudo abrir la cámara")
+            showStatus("No se pudo iniciar libvlc.\nToca «Reintentar».")
         }
     }
 
-    /** [CAMARAS-2] Cadena de causas (clase y mensaje corto) para ver qué pasó; pasa por `DebugLog.redact`. */
-    private fun detail(e: Throwable): String {
-        val sb = StringBuilder()
-        var t: Throwable? = e
-        var n = 0
-        while (t != null && n < 4) {
-            if (sb.isNotEmpty()) sb.append(" ← ")
-            sb.append(t.javaClass.simpleName)
-            val m = t.message
-            if (!m.isNullOrEmpty()) sb.append(": ").append(m.replace('\n', ' ').take(100))
-            t = t.cause
-            n++
+    private fun onVlcEvent(ev: MediaPlayer.Event, g: Int) {
+        if (g != gen || isFinishing || isDestroyed) return
+        when (ev.type) {
+            MediaPlayer.Event.Opening -> DebugLog.add("CAMARA: abriendo")
+            MediaPlayer.Event.Buffering -> if (!playing) showStatus("Conectando… " + ev.buffering.toInt() + " %")
+            MediaPlayer.Event.Playing -> {
+                playing = true
+                ui.removeCallbacks(timeout)
+                showStatus(null)
+                DebugLog.add("CAMARA: reproduciendo con libvlc")
+            }
+            MediaPlayer.Event.Vout -> DebugLog.add("CAMARA: salida de video " + ev.voutCount)
+            MediaPlayer.Event.EncounteredError -> {
+                ui.removeCallbacks(timeout)
+                playing = false
+                DebugLog.add("CAMARA: error de libvlc")
+                diagnose("libvlc no pudo abrir la cámara.\nRevisa la IP, el puerto, el usuario, la contraseña y la ruta de su marca (Más › Cámaras › Editar).", g)
+            }
+            MediaPlayer.Event.EndReached -> if (playing) {
+                playing = false
+                DebugLog.add("CAMARA: la transmisión terminó")
+                showStatus("La transmisión se cortó.\nToca «Reintentar».")
+            }
         }
-        return DebugLog.redact(sb.toString())
     }
 
-    /** Mensaje claro según el error; nunca incluye la dirección con usuario y clave. */
-    private fun explain(e: PlaybackException): String {
-        val m = detail(e).lowercase()
-        return when {
-            m.contains("sprop") ->   // [CAMARAS-3] H.265 sin los datos de arranque en la descripción (SDP): Media3 1.3.1 no lo admite
-                "La cámara conectó bien, pero envía H.265 sin los datos que esta app necesita.\nProbaré mejor con la calidad ligera, o pon la cámara en H.264 en su app."
-            m.contains("401") || m.contains("unauthorized") || m.contains("authenticat") ->
-                "Usuario o contraseña incorrectos.\nCámbialos en Más › Cámaras › Editar."
-            m.contains("404") || m.contains("not found") ->
-                "La cámara no tiene esa ruta.\nCambia la marca o usa «Otra ruta» en Editar."
-            e.errorCode == PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED ||
-                e.errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ||
-                e.errorCode == PlaybackException.ERROR_CODE_DECODING_FAILED ->
-                "Este teléfono no puede reproducir ese formato (suele ser H.265).\nProbaré mejor con la calidad ligera (H.264)."
-            e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ||
-                e.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED ||
-                e.errorCode == PlaybackException.ERROR_CODE_TIMEOUT || m.contains("timeout") ->
-                "La cámara no responde.\nRevisa la IP, el puerto y que estés en la misma Wi-Fi."
-            else -> "No se pudo abrir el directo.\nToca «Reintentar» o revisa los datos de la cámara."
-        }
+    private fun onTimeout() {
+        if (playing || isFinishing || isDestroyed) return
+        DebugLog.add("CAMARA: sin imagen tras 15 s")
+        diagnose("La cámara no responde.\nRevisa la IP, el puerto y que estés en la misma Wi-Fi.", gen)
+    }
+
+    /**
+     * [VLC-1] libvlc escribe su detalle en el registro de Android (etiqueta VLC), que solo se puede leer desde esta misma app.
+     * Se copian al `/log` unas pocas líneas útiles (siempre por `DebugLog.redact`: sin usuario ni clave) y se elige un mensaje claro.
+     */
+    private fun diagnose(base: String, g: Int) {
+        Thread {
+            val keep = ArrayList<String>()
+            try {
+                val pr = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "1500"))
+                pr.inputStream.bufferedReader().useLines { seq ->
+                    for (l in seq) {
+                        val low = l.lowercase()
+                        if (!low.contains("vlc")) continue
+                        if (low.contains("error") || low.contains("warn") || low.contains("fail") || low.contains("401") ||
+                            low.contains("404") || low.contains("unauthor") || low.contains("authent") || low.contains("not found") ||
+                            low.contains("no suitable") || low.contains("unsupported") || low.contains("sdp") || low.contains("hevc")
+                        ) keep.add(l)
+                    }
+                }
+            } catch (e: Exception) { DebugLog.err("CAMARA registro vlc", e) }
+            val last = keep.takeLast(14)
+            for (l in last) DebugLog.add("VLC: " + DebugLog.redact(l.trim().take(160)))
+            val all = last.joinToString(" ").lowercase()
+            val hint: String? = when {
+                all.contains("401") || all.contains("unauthor") || all.contains("authent") ->
+                    "Usuario o contraseña incorrectos.\nCámbialos en Más › Cámaras › Editar."
+                all.contains("404") || all.contains("not found") ->
+                    "La cámara no tiene esa ruta.\nCambia la marca o usa «Otra ruta» en Editar."
+                else -> null
+            }
+            runOnUiThread { if (g == gen && !playing && !isFinishing && !isDestroyed) showStatus(hint ?: base) }
+        }.start()
     }
 }

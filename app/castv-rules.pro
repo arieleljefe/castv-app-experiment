@@ -13,3 +13,7 @@
 -dontwarn javax.annotation.**
 -dontwarn org.checkerframework.**
 -dontwarn org.jspecify.**
+
+# [VLC-1] libvlc (JNI): sus clases no se tocan
+-keep class org.videolan.** { *; }
+-dontwarn org.videolan.**

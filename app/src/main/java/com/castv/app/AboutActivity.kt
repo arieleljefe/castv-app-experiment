@@ -261,7 +261,8 @@ class AboutActivity : CastvActivity() {   // [TEXTO-TAM-1]
                 "AndroidX AppCompat · Apache-2.0\n" +
                 "AndroidX ConstraintLayout · Apache-2.0\n" +
                 "Material Components for Android · Apache-2.0\n" +
-                "NanoHTTPD 2.3.1 · BSD de 3 cláusulas")
+                "NanoHTTPD 2.3.1 · BSD de 3 cláusulas\n" +
+                "LibVLC para Android 3.7.6 (VideoLAN, videolan.org) · LGPL 2.1, sin modificar; la librería se puede reemplazar")
             .setPositiveButton("Cerrar", null)
             .show()
     }
