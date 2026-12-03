@@ -37,6 +37,7 @@ class CameraViewActivity : CastvActivity() {
     private lateinit var surface: SurfaceView
     private lateinit var status: TextView
     private lateinit var qualityBtn: TextView
+    private lateinit var decBtn: TextView
     private var vw = 0f
     private var vh = 0f
     private val ui = Handler(Looper.getMainLooper())
@@ -104,6 +105,11 @@ class CameraViewActivity : CastvActivity() {
         styleBtn(qualityBtn)
         qualityBtn.setOnClickListener { toggleQuality() }
         bottom.addView(qualityBtn)
+        decBtn = TextView(this)   // [VLC-1c] alternar hardware / software para comparar
+        styleBtn(decBtn)
+        decBtn.setOnClickListener { setHw(!hwOn()); start() }
+        bottom.addView(decBtn)
+        updateDecLabel()
         rootView.addView(bottom, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
         updateQualityLabel()
 
@@ -170,6 +176,12 @@ class CameraViewActivity : CastvActivity() {
         qualityBtn.text = if (c.sub) "Calidad: ligera" else "Calidad: alta"
     }
 
+    private fun hwOn(): Boolean = getSharedPreferences("castv_cam_vlc", MODE_PRIVATE).getBoolean("hw", true)
+
+    private fun setHw(v: Boolean) { getSharedPreferences("castv_cam_vlc", MODE_PRIVATE).edit().putBoolean("hw", v).apply() }
+
+    private fun updateDecLabel() { decBtn.text = if (hwOn()) "Decodificador: hardware" else "Decodificador: software" }
+
     private fun toggleQuality() {
         val c = cam ?: return
         c.sub = !c.sub
@@ -193,8 +205,16 @@ class CameraViewActivity : CastvActivity() {
             lp.width = nw
             lp.height = nh
             surface.layoutParams = lp
-            try { player?.vlcVout?.setWindowSize(nw, nh) } catch (e: Exception) { DebugLog.err("CAMARA ventana", e) }
         }
+        syncWindow()
+    }
+
+    /** [VLC-1c] Le dice a libvlc el tamaño real de la superficie (nunca 0: con 0 el video sale negro). */
+    private fun syncWindow() {
+        val w = if (surface.width > 0) surface.width else rootView.width
+        val h = if (surface.height > 0) surface.height else rootView.height
+        if (w <= 0 || h <= 0) return
+        try { player?.vlcVout?.setWindowSize(w, h) } catch (e: Exception) { DebugLog.err("CAMARA ventana", e) }
     }
 
     /** [VLC-1] libvlc avisa del tamaño real del video (y de la forma del píxel) para ajustar la superficie. */
@@ -204,7 +224,7 @@ class CameraViewActivity : CastvActivity() {
             if (sarNum > 0 && sarDen > 0) wf = wf * sarNum / sarDen
             vw = wf
             vh = visH.toFloat()
-            runOnUiThread { fit() }
+            runOnUiThread { fit(); DebugLog.add("CAMARA: video " + visW + "x" + visH + " · ventana " + surface.width + "x" + surface.height) }
         }
     }
 
@@ -225,17 +245,22 @@ class CameraViewActivity : CastvActivity() {
             val vout = mp.vlcVout
             vout.setVideoView(surface)
             vout.attachViews(layoutListener)
-            vout.setWindowSize(rootView.width, rootView.height)
+            syncWindow()
             mp.aspectRatio = null
             mp.scale = 0f
             val m = Media(lv, Uri.parse(Cameras.playUrl(c)))
-            m.setHWDecoderEnabled(true, false)
+            val hw = hwOn()
+            updateDecLabel()
+            DebugLog.add("CAMARA: decodificador " + (if (hw) "hardware" else "software"))
+            m.setHWDecoderEnabled(hw, false)
+            if (!hw) m.addOption(":avcodec-hw=none")
             m.addOption(":rtsp-tcp")
             m.addOption(":network-caching=500")
             mp.media = m
             m.release()
             mp.play()
             ui.postDelayed(timeout, 15000L)
+            rootView.post { syncWindow() }
         } catch (e: Exception) {
             DebugLog.err("CAMARA abrir", e)
             showStatus("No se pudo iniciar libvlc.\nToca «Reintentar».")
@@ -252,6 +277,7 @@ class CameraViewActivity : CastvActivity() {
                 ui.removeCallbacks(timeout)
                 showStatus(null)
                 DebugLog.add("CAMARA: reproduciendo con libvlc")
+                ui.postDelayed({ if (g == gen && playing) { DebugLog.add("CAMARA: a los 4 s · video " + vw.toInt() + "x" + vh.toInt() + " · ventana " + surface.width + "x" + surface.height); dumpVlc(listOf("vout", "decoder", "mediacodec", "avcodec", "hevc", "h264", "h265", "surface", "window", "codec"), 20, g) } }, 4000L)
             }
             MediaPlayer.Event.Vout -> DebugLog.add("CAMARA: salida de video " + ev.voutCount)
             MediaPlayer.Event.EncounteredError -> {
@@ -278,6 +304,23 @@ class CameraViewActivity : CastvActivity() {
      * [VLC-1] libvlc escribe su detalle en el registro de Android (etiqueta VLC), que solo se puede leer desde esta misma app.
      * Se copian al `/log` unas pocas líneas útiles (siempre por `DebugLog.redact`: sin usuario ni clave) y se elige un mensaje claro.
      */
+    private fun dumpVlc(words: List<String>, max: Int, g: Int) {
+        Thread {
+            val keep = ArrayList<String>()
+            try {
+                val pr = Runtime.getRuntime().exec(arrayOf("logcat", "-d", "-t", "2500"))
+                pr.inputStream.bufferedReader().useLines { seq ->
+                    for (l in seq) {
+                        val low = l.lowercase()
+                        if (low.contains("vlc") && words.any { low.contains(it) }) keep.add(l)
+                    }
+                }
+            } catch (e: Exception) { DebugLog.err("CAMARA registro vlc", e) }
+            for (l in keep.takeLast(max)) DebugLog.add("VLC: " + DebugLog.redact(l.trim().take(160)))
+            if (keep.isEmpty()) DebugLog.add("VLC: (el registro de Android no dejó líneas de libvlc)")
+        }.start()
+    }
+
     private fun diagnose(base: String, g: Int) {
         Thread {
             val keep = ArrayList<String>()
