@@ -1,4 +1,4 @@
-# CASTV EXPERIMENT: CHANGELOG (cerebro) · exp v2
+# CASTV EXPERIMENT: CHANGELOG (cerebro) · exp v3
 
 **Para retomar: Ariel pasa los TRES archivos con el mismo número: `EXP_CHANGELOG_v<N>.md`, `EXP_HISTORIAL_v<N>.md` y `EXP_PENDIENTES_v<N>.md`.** Llevan el prefijo `EXP_` para no mezclarlos con los de CASTV original (`CHANGELOG_v811.md`, etc.), que viven en la misma carpeta Download. En el repo experimental se guardan como `CHANGELOG.md`, `HISTORIAL.md` y `PENDIENTES.md`.
 
@@ -84,7 +84,14 @@ cd ~/castv-nuevo/castv-experiment && git remote add original https://github.com/
 
 ### ▶ RETOMAR AQUÍ (3 dic 2026)
 
-- **▶ ESTADO ACTUAL (3 dic; Ariel: «Ya subió en verde, sigamos» = build de EXP-1 en VERDE). LEER ESTO PRIMERO:**
+- **▶ ESTADO ACTUAL (3 dic; Ariel pasó el log del build de VLC-1: FALLÓ). LEER ESTO PRIMERO:**
+  - **VLC-1 ❌ (build rojo, paso «Pruebas automáticas», tarea `checkDebugAarMetadata`):** `libvlc-all:3.7.6` exige compilar contra la API 36 o más, el proyecto usa `compileSdk 34` y el plugin de Android (AGP 8.2.0) solo admite hasta 34. No fue un error de código Kotlin: la API de libvlc aún no se ha comprobado. Error mío: avisé del `minSdk` y de Kotlin, pero no comprobé el `compileSdk` que exige esa versión.
+  - **VLC-1b 🧪 entregado (`VLC-1b.patch`; `git apply --check` OK sobre VLC-1 aplicado; sin compilador, R4):** baja a `libvlc-all:3.5.1` (de la época de `compileSdk` 33 y 34) y corrige la línea de Acerca de › Librerías («LibVLC para Android 3.5.1»). Sin otros cambios. Si 3.5.1 tampoco compila o no existe en Maven Central, el log lo dirá; el plan B es subir AGP, Gradle y `compileSdk` (ver abajo).
+  - **Plan B (solo si hace falta, un paso aparte, EXP-2):** subir AGP (8.9 o más), el Gradle del wrapper y `compileSdk 36`. Toca todo el build (Whisper/CMake, R8, lint): se haría solo con el build de `main` en verde antes y un parche propio. Es también el camino para usar `libvlc-all:3.7.6` más adelante.
+  - **Cómo probar cuando salga en verde:** igual que VLC-1: Más › Cámaras › Yoosee `.8` (`/onvif1`); si no abre, pasar las líneas «CAMARA:» y «VLC:» del registro.
+  - **Documentos:** exp v3 sustituyen a exp v2.
+
+- **▶ ESTADO ANTERIOR (3 dic; Ariel: «Ya subió en verde, sigamos» = build de EXP-1 en VERDE). LEER ESTO PRIMERO:**
   - **VLC-1 🧪 entregado (`VLC-1.patch`; `git apply --check` OK sobre EXP-1 aplicado; sin compilador, R4):** (1) `app/build.gradle`: `org.videolan.android:libvlc-all:3.7.6` con `exclude group: 'org.jetbrains.kotlin'` (el plugin de Kotlin es 1.9.22 y libvlc arrastra `kotlin-stdlib 2.2.10`, que el compilador 1.9 no podría leer) y `packaging { jniLibs { pickFirsts… libc++_shared.so } }` por si choca con el código nativo de Whisper; (2) `castv-rules.pro`: `-keep class org.videolan.** { *; }` y `-dontwarn org.videolan.**` (R8 está activo); (3) `CameraViewActivity.kt` reescrita con libvlc: TCP (`--rtsp-tcp`), buffer de 500 ms, decodificación por hardware con respaldo, ajuste del tamaño con `OnNewVideoLayoutListener`, «Reintentar» y «Calidad: alta/ligera» como antes, espera máxima de 15 s sin imagen, y al fallar copia al `/log` unas líneas del registro de libvlc (siempre por `DebugLog.redact`) y elige un mensaje claro (clave, ruta, sin respuesta); se quita el parche CAMARAS-5 (era solo de Media3); (4) `AboutActivity.kt`: línea de LibVLC y su licencia LGPL 2.1 en Librerías (E3).
   - **Riesgos (R4):** la API de libvlc 3.x (`LibVLC`, `MediaPlayer`, `Media`, `IVLCVout`, eventos) está escrita de memoria: si el build falla, pasar el log con `e: file:`. Si la falla es de manifiesto por `minSdk`, o del módulo nativo, pasar el log completo. Si el APK crece mucho, es lo esperado (+15–20 MB).
   - **Cómo probar:** Más › Cámaras › abrir la Yoosee `.8` (ruta `/onvif1`). Debe verse la imagen; con «Calidad: ligera» también. Si no abre: Ajustes › Avanzado › Ver registro, filtro «Todo», y pasar las líneas «CAMARA:» y «VLC:». Probar también: salir y volver (libera bien), girar el teléfono, y otra cámara si hay.
@@ -102,7 +109,7 @@ cd ~/castv-nuevo/castv-experiment && git remote add original https://github.com/
 
 ### ✅ YA EXISTE · NO PROPONER (R13)
 - **Todo lo del original** (ver `HISTORIAL_v811.md`): TV por DLNA con perfiles, canales en vivo, grabaciones, Taller, editores de video e imagen, temas, respaldos, etc. No se vuelve a proponer.
-- **Cámaras con Media3** (CAMARAS-1 a 5): lista, alta, edición y directo RTSP con Media3 (la Yoosee no abre por el SDP H.265). VLC-1 🧪 cambia solo el motor del directo (libvlc); la lista, el alta y la edición siguen igual.
+- **Cámaras con Media3** (CAMARAS-1 a 5): lista, alta, edición y directo RTSP con Media3 (la Yoosee no abre por el SDP H.265). VLC-1 ❌ + VLC-1b 🧪 cambian solo el motor del directo (libvlc); la lista, el alta y la edición siguen igual.
 
 ---
 
