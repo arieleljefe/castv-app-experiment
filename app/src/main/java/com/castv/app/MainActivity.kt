@@ -146,15 +146,15 @@ class MainActivity : CastvActivity() {   // [TEXTO-TAM-1]
 
     // Controles de la notificación
     companion object {
-        const val ACT_PREV = "com.castv.app.ACT_PREV"
-        const val ACT_TOGGLE = "com.castv.app.ACT_TOGGLE"
-        const val ACT_NEXT = "com.castv.app.ACT_NEXT"
-        const val ACT_STOP_LOCAL = "com.castv.app.ACT_STOP_LOCAL"   // [LOCAL-1]
-        const val ACT_CHANNEL_ON_TV = "com.castv.app.ACT_CHANNEL_ON_TV"   // [NOW-1]
-        const val ACT_FAV = "com.castv.app.ACT_FAV"   // [FAV-REPRO-3] ★ desde la notificación del canal
-        const val SC_RESUME = "com.castv.app.SC_RESUME"       // [ATAJOS-1] atajos del icono
-        const val SC_MUSIC = "com.castv.app.SC_MUSIC"
-        const val SC_CHANNELS = "com.castv.app.SC_CHANNELS"
+        const val ACT_PREV = "com.castv.app.exp.ACT_PREV"
+        const val ACT_TOGGLE = "com.castv.app.exp.ACT_TOGGLE"
+        const val ACT_NEXT = "com.castv.app.exp.ACT_NEXT"
+        const val ACT_STOP_LOCAL = "com.castv.app.exp.ACT_STOP_LOCAL"   // [LOCAL-1]
+        const val ACT_CHANNEL_ON_TV = "com.castv.app.exp.ACT_CHANNEL_ON_TV"   // [NOW-1]
+        const val ACT_FAV = "com.castv.app.exp.ACT_FAV"   // [FAV-REPRO-3] ★ desde la notificación del canal
+        const val SC_RESUME = "com.castv.app.exp.SC_RESUME"       // [ATAJOS-1] atajos del icono
+        const val SC_MUSIC = "com.castv.app.exp.SC_MUSIC"
+        const val SC_CHANNELS = "com.castv.app.exp.SC_CHANNELS"
         const val CHANNEL_ID = "castv_channel"
         const val FB_URL = "https://www.facebook.com/share/19x6GMsWUM/"
         const val IG_URL = "https://www.instagram.com/arieldejesusbuen"
@@ -707,7 +707,7 @@ class MainActivity : CastvActivity() {   // [TEXTO-TAM-1]
         updateTabs()
         updateQueueBadge()
         if (savedInstanceState == null) {   // [ATAJOS-1] abierta desde un atajo del icono (no al recrearse)
-            pendingShortcut = intent?.action?.takeIf { it.startsWith("com.castv.app.SC_") }
+            pendingShortcut = intent?.action?.takeIf { it.startsWith("com.castv.app.exp.SC_") }
             handleReminderTap(intent)   // [AVISO-TV-1]
             handleShareIn(intent)   // [SHARE-IN-1]
         }
@@ -757,7 +757,7 @@ class MainActivity : CastvActivity() {   // [TEXTO-TAM-1]
         super.onNewIntent(intent)
         setIntent(intent)
         val a = intent.action
-        if (a != null && a.startsWith("com.castv.app.SC_")) {
+        if (a != null && a.startsWith("com.castv.app.exp.SC_")) {
             pendingShortcut = a
             if (monitoring) applyPendingShortcut()
         }

@@ -32,7 +32,7 @@ object Reminders {
     private const val CHANNEL = "castv_avisos"
     private const val PREFS = "castv_remind"
     private const val KEY = "list"
-    private const val ACTION = "com.castv.app.REMIND"
+    private const val ACTION = "com.castv.app.exp.REMIND"
 
     private fun code(url: String, start: Long): Int = 31 * url.hashCode() + start.hashCode()
 

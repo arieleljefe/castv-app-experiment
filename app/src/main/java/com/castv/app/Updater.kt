@@ -23,13 +23,13 @@ import java.util.Locale
  * [UPDATE-1] Actualizar CASTV desde la propia app.
  * Lee el último Release público de GitHub (sin token), descarga el APK a la carpeta interna,
  * comprueba SHA-256, paquete, versión y firma, y abre el instalador de Android.
- * Solo acepta URLs de https://github.com/arieleljefe/castv-app/releases/download/ (y los
+ * Solo acepta URLs de https://github.com/arieleljefe/castv-app-experiment/releases/download/ (y los
  * servidores de descarga de GitHub a los que redirige).
  */
 object Updater {
 
-    private const val API_URL = "https://api.github.com/repos/arieleljefe/castv-app/releases/latest"
-    private const val DOWNLOAD_PREFIX = "https://github.com/arieleljefe/castv-app/releases/download/"
+    private const val API_URL = "https://api.github.com/repos/arieleljefe/castv-app-experiment/releases/latest"
+    private const val DOWNLOAD_PREFIX = "https://github.com/arieleljefe/castv-app-experiment/releases/download/"
     private const val MAX_APK_BYTES = 300L * 1024L * 1024L
     private const val MAX_JSON_BYTES = 1024 * 1024
     private const val APK_NAME = "CASTV-update.apk"

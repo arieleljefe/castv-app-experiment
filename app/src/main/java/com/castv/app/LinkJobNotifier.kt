@@ -19,7 +19,7 @@ import androidx.core.app.NotificationManagerCompat
 object LinkJobNotifier {
     private const val CHANNEL = "castv_jobs"
     private const val ID = 4207
-    const val ACT_CANCEL = "com.castv.app.LINKJOB_CANCEL"
+    const val ACT_CANCEL = "com.castv.app.exp.LINKJOB_CANCEL"
 
     /** Lo pone en true el botón «Cancelar» de la notificación; el trabajo lo lee junto con el de la pantalla. */
     @Volatile var cancel = false

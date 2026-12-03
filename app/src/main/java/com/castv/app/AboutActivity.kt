@@ -99,7 +99,7 @@ class AboutActivity : CastvActivity() {   // [TEXTO-TAM-1]
         }
         top.addView(icon, LinearLayout.LayoutParams(dp(96), dp(96)))
         val name = TextView(this)
-        name.text = "CASTV"
+        name.text = "CASTV Exp"
         name.textSize = 26f
         name.setTypeface(null, android.graphics.Typeface.BOLD)
         name.setTextColor(txtColor)
@@ -118,15 +118,15 @@ class AboutActivity : CastvActivity() {   // [TEXTO-TAM-1]
         // 2) Tarjeta de versión
         val verCard = card()
         verCard.addView(text("Versión", 13f, accent(), bold = true))
-        verCard.addView(text("CASTV " + BuildConfig.VERSION_NAME, 17f, txtColor, bold = true, top = 2))
+        verCard.addView(text("CASTV Exp " + BuildConfig.VERSION_NAME, 17f, txtColor, bold = true, top = 2))
         verCard.addView(text("Compilada el " + BuildConfig.BUILD_DATE, 13f, mutedColor, top = 2))
         content.addView(verCard, cardLp())
 
         // 3) Filas con icono
         val rows = card()
         rows.setPadding(0, dp(4), 0, dp(4))
-        addRow(rows, R.drawable.ic_about_code, "Código fuente", "github.com/arieleljefe/castv-app") {
-            openUrl("https://github.com/arieleljefe/castv-app")
+        addRow(rows, R.drawable.ic_about_code, "Código fuente", "github.com/arieleljefe/castv-app-experiment") {
+            openUrl("https://github.com/arieleljefe/castv-app-experiment")
         }
         addRow(rows, R.drawable.ic_about_chat, "Enviar comentarios", "Escríbele a Ariel por WhatsApp") {
             openUrl("https://wa.me/18094480441?text=" + Uri.encode("Hola Ariel, te escribo desde la app CASTV: "))

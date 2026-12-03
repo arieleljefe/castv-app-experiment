@@ -8,14 +8,14 @@ plugins {
 def castvVc = System.getenv("CASTV_VERSION_CODE")
 def castvVersionCode = (castvVc && castvVc.isInteger()) ? castvVc.toInteger() : 3
 def castvVn = System.getenv("CASTV_VERSION_NAME")
-def castvVersionName = castvVn ? castvVn : "3.8"   // [VERSION-3] valor para compilar sin etiqueta; con etiqueta v* manda la etiqueta
+def castvVersionName = castvVn ? castvVn : "0.1"   // [VERSION-3] valor para compilar sin etiqueta; con etiqueta v* manda la etiqueta
 
 android {
     namespace 'com.castv.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.castv.app"
+        applicationId "com.castv.app.exp"   // [EXP-1] app aparte: se instala junto a CASTV; el namespace y los paquetes del código no cambian
         minSdk 24
         targetSdk 34
         versionCode castvVersionCode
