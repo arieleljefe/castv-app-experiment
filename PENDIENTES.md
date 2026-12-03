@@ -1,63 +1,26 @@
-# CASTV: PENDIENTES (puntos a cambiar en la app) · 3 dic 2026 · v811
+# CASTV EXPERIMENT: PENDIENTES · 3 dic 2026 · exp v1
 
-Archivo hermano del `CHANGELOG.md`. Lleva versión como los otros dos (`PENDIENTES_v<N>.md` en Download, `PENDIENTES.md` en el repo). La IA lo lee al retomar, junto con el changelog, y sabe qué falta. Nada de esto se hace sin el «Dale» de Ariel (salvo «quiero todo», R2b). Antes de proponer algo, buscarlo en `HISTORIAL` y en el código (R13).
+Archivo hermano de `CHANGELOG.md`. Lleva versión como los otros dos (`EXP_PENDIENTES_v<N>.md` en Download, `PENDIENTES.md` en el repo). Nada se hace sin el «Dale» de Ariel (salvo «quiero todo», R2b). Antes de proponer algo, buscarlo en `HISTORIAL` y en el código (R13).
 
 Estados: 🧪 entregado, sin probar · ⬜ por hacer · ⏳ en pausa · ⛔ descartado.
 
 ## 1. Por probar (🧪)
-- **DEV-ICONOS-2 🧪:** Desarrollo › Registro: el botón dice «Pausar»/«Seguir» sin emoji y se resalta en pausa.
-- **LISTAS-INT-1 🧪:** Más › Biblioteca › «Recién añadidas» (últimos 30 días) y «Nunca reproducidas»: lista con artista/duración/fecha, tocar reproduce, «Reproducir todo» reproduce desde la primera. Funciona en música y en video.
-- **PARTES-2 🧪:** dividir un video; el aviso de partes muestra «Parte N» y «peso · duración» alineados, el total, y tocar una parte la abre (ya no hay «Abrir 1.ª»; sí «Cerrar», «Carpeta» y «Compartir»).
-- **AVISO-FIJO-1 🧪:** los avisos de estado («Buscando TV…», «Enviando al TV…», errores) salen como pastilla encima del mini reproductor; la pantalla ya no se mueve.
-- **DEV-ICONOS-1 🧪:** Ajustes › Avanzado › Desarrollo: pestañas de abajo y botones de Servidor y Herramientas con iconos vectoriales en el color del tema (sin emojis).
-- **CARPETA-3 🧪:** con una sola carpeta, Más › Carpetas no abre el recuadro y avisa «Todo está en una sola carpeta».
-- **Etiqueta:** `v3.77` instalada; la siguiente sería `v3.78` (comprobar con `git ls-remote`, R12).
-- ~~Avanzado → Desarrollo directo~~ ya abría el registro. Emoji de toasts en Registro/Barrido: se dejan a propósito.
-- **ONDA-1 🧪 (parche `CORTAR-3.patch`; el ID CORTAR-3 ya existía):** Taller › Cortar audio: onda del audio sobre las barras (también al cortar video) y casilla «Subir el volumen al máximo (sin distorsionar)» (mide el pico del tramo y sube hasta −1 dB, tope +18 dB; solo audio). `CutAudio.kt` y `CutWave.kt` nuevo.
-- **ONDA-2 🧪 (parche `CORTAR-4.patch`):** en el cortador, tocar o arrastrar la onda mueve el Inicio o el Fin (de a 1 s, con rayas en la onda). Va después de ONDA-1. `CutAudio.kt`, `CutWave.kt`.
-- **ONDA-3 🧪:** cortador: botón «▶ Oír el final» (últimos 3 s del tramo, para comprobar el corte y el fundido de salida). Renombra las etiquetas del código. `CutAudio.kt`.
-- **ONDA-4 🧪:** cortador: recuerda los fundidos y «Subir el volumen al máximo» de la última vez (`castv_cut`); el destino no se recuerda. `CutAudio.kt`.
-- **Etiqueta:** Ariel (3 dic): no etiquetar hasta terminar los parches visuales y de lógica; luego subir y probar todo de golpe (mayor publicada: `v3.77`).
-- **CAMARAS-1 ⏳ (en pausa, Ariel 3 dic: «pausar cámara hasta nuevo aviso»; parches `CAMARAS-1` a `CAMARAS-5`):** lista, añadir y editar funcionan. El directo de la Yoosee (`.8`) NO abre: Media3 1.3.1 no lee su SDP (`missing sprop-vps` en `/onvif1`; `NullPointerException` en el hilo del lector en `/onvif2`, que cerraba la app; CAMARAS-5 lo evita). Opciones al retomar: libvlc solo en Cámaras (+15–25 MB), libvlc descargable, lector propio, arreglar el SDP, o probar otra marca. No tocar sin que Ariel lo pida.
-- **⬜ Siguiente:** nada aprobado; Cámaras en pausa (⏳). Elegir de §2 a §4 (con «Dale» o con capturas).
+- **EXP-1 🧪:** app aparte (`com.castv.app.exp`, «CASTV Exp», versión 0.1), Actualizaciones y «Código fuente» hacia `castv-app-experiment`, acciones `com.castv.app.exp.*`. Probar: build en verde, se instala junto a CASTV, abre, Ajustes › Actualizaciones no ofrece el APK del original.
+- **Heredado 🧪 del original (sin probar en esta app):** ONDA-1 a ONDA-4 (cortador con onda, subir volumen, tocar la onda, «Oír el final», recordar fundidos), LISTAS-INT-1, PARTES-2, AVISO-FIJO-1, DEV-ICONOS-1/2 y CARPETA-3. Se prueban en CASTV original; aquí solo si Ariel lo pide.
+- **Etiqueta:** sin etiquetas todavía; la primera sería `v0.1` (comprobar con la línea de §2 del changelog, R12). Ariel prefiere subir y probar todo de golpe.
 
-## 2. PULIDO-TEXTOS-1: lo que queda (⬜)
-- **1c · colores fijos:** unos 64 colores puestos en código Kotlin fuera de los temas. Solo con capturas y respetando R14 (la transparencia de paneles es el estilo de Ariel, no se toca).
-- **Tamaños de texto:** quedan 12 tamaños (casi todos entre 11 y 16 sp). NO unificar 13, 14, 15 y 16 sin capturas (unos 120 sitios). Sin ver todavía: `MainActivity.kt` línea 4362 (`textSize = 19f`). Dejados a propósito: `ImageTools.kt` 100f (medida de `Paint`), `MainActivity.kt` 34f (burbuja del índice A–Z), `widget_castv_big.xml` 17sp y el `setTextSize(... v * k)` de `ThemeEditorActivity.kt`.
-- **Botones pequeños:** ✅ revisados (2 dic): solo faltaba `item_video_grid.xml` (1c). Dejados: `eqBars` (decoración) y chip `tvFilter` 32 dp (solo si Ariel lo pide).
-- **Diálogos y avisos:** unos 280 `AlertDialog.Builder` (no Material) y 174 `Toast` (solo 3 `Snackbar`). Cambiarlos solo si Ariel lo pide con capturas.
-- **Idioma:** `strings.xml` tiene solo 7 textos; para un idioma elegible en Ajustes habrá que mover textos del código al XML.
+## 2. Plan libvlc (⬜, orden fijo)
+- **VLC-1 ⬜ (siguiente):** `org.videolan.android:libvlc-all:3.7.6` (LGPL 2.1) en `app/build.gradle`; reglas `-keep org.videolan.**` en `castv-rules.pro`; `CameraViewActivity` abre el directo con libvlc (TCP, buffer corto, Reintentar, mensajes de error); aviso LGPL en Acerca de › Librerías. Archivos: `build.gradle`, `castv-rules.pro`, `CameraViewActivity.kt`, `AboutActivity.kt`. **Prueba decisiva:** la Yoosee `.8` (`/onvif1`) se ve. Revisar antes: plugin de Kotlin del `build.gradle` raíz vs `kotlin-stdlib 2.2.10`, `minSdk`, tamaño del APK.
+- **VLC-2 ⬜:** libvlc como respaldo del reproductor de video cuando Media3 no puede abrir un archivo.
+- **VLC-3 ⬜:** `VideoPlayerActivity` con libvlc (pistas de audio, subtítulos, velocidad, miniaturas, capítulos), solo si VLC-2 rinde.
+- **VLC-4 ⬜:** audio (`PlayerCore`: gapless, fundido entre pistas, volumen parejo, temporizador). Lo más delicado; solo si hay razón.
+- **No cambia con libvlc:** editor de video (Media3 Transformer), TV (`MediaServer`, `TvController`, perfiles).
 
-## 2b. PULIDO-PRO-1: lo que falta (⬜)
-- ~~Botones de diálogos~~ → hecho como **PULIDO-PRO-1c** (ver §1). Flecha del mini reproductor: `ic_expand` es un chevron normal; esperar a que Ariel diga cuál es.
+## 3. Heredado del original (sigue aplicando)
+Ver `PENDIENTES_v811.md`: colores fijos y tamaños de letra (solo con capturas, R14), idioma elegible, MULTI-TV-1 y TV-DIAG-1 D (sin «Dale»), ESPEJO-1 (solo anotada), FUENTE-VIVO-1 ⏳, ideas ofrecidas (despertador, resumen, audiolibro, etiquetas MP3).
 
-## 3. Pulido que solo se hace con captura o con «Dale» expreso (⬜)
-Hecho y ✅ el 3 dic (Lote 16): chips de Canales y del reproductor, chip `tvFilter`, «Grabar a una hora…», enlaces QR y guía de inicio (VISUAL-2 y VISUAL-5). Siguen pendientes: colores fijos y tamaños de letra (solo con capturas).
-Dejado a propósito por R14 y R13: chips de la cabecera de Canales, ánimos y chips de grupo; botones de diálogo con emoji («Xtream», «Desde otro dispositivo (QR)», «Enviar esta lista…»); las 3 pantallas de bienvenida; chips de la barra del reproductor de video y sus mensajes en pantalla; avisos (toasts) con emoji.
-- **PULIDO-DIALOGOS-1:** ✅ terminado (VISUAL-5: «Grabar a una hora…» con acento).
+## 4. Reglas que no se olvidan
+R1, R3, R4, R8, R14, R15 del original, más E1 a E7 del changelog (repo original intocable, `namespace` igual, LGPL, Media3 se queda para editor y TV, reglas `-keep`, etiquetas `v0.N`, 🧪 heredado sin probar).
 
-## 4. Otras ideas anotadas (⬜)
-- **MULTI-TV-1 ⬜ (sin «Dale»):** transmitir a dos TVs a la vez. Cambio grande: `TvController` maneja una sola.
-- **FUENTE-VIVO-1 ⏳ (en pausa; Ariel, 3 dic: «No quiero tocar algo que ya funciona»):** cambio automático de fuente con el canal YA sonando (relay de `MediaServer.kt`). Ya existen AUTO-FUENTE-1 (al abrir o enviar un canal que no responde) y FUENTE-ALT-1 (a mano). No tocar sin que Ariel lo pida.
-- ~~TV-MEMORIA-3~~ (cubierto por TV-ELEGIR-1): que «Elegir TV» muestre también las TVs guardadas sin conexión como «sin ver desde…» (hoy solo se ven en el Centro de desarrollador). Requiere `MainActivity.kt` (`pickTv`, línea ~8043).
-- **TV-DIAG-1 D ⬜ (sin «Dale»):** otros protocolos (Roku, Samsung, LG) solo con una TV real delante; cada uno es su propio parche y debe registrar su IP con `NetGuard.noteTv` (R15). TV-DIAG-1 A, B y C ya son ✅ (Lote 16).
-- **Orientación horizontal:** ✅ video revisado (2 dic): todo se ve bien y hace scroll; solo se corrigió el botón mezclar (1d). Tableta sin ver.
-- **Revisión del código (2 dic):** archivos enormes (`MainActivity.kt` 8.438 líneas, `M3uActivity.kt` 3.363, `VideoPlayerActivity.kt` 2.460, `SettingsActivity.kt` 2.358). Dividir poco a poco solo si Ariel lo pide. Los `InterruptedException` tragados en `MediaServer.kt` (ROBUSTEZ-2): ⛔ revisados el 3 dic y dejados a propósito (nada interrumpe esos hilos; tocarlos arriesga el relay en vivo). Los `catch` vacíos de `Xtream.kt`, `Backup.kt` y `Logos.kt` se dejan a propósito.
-
-- **CAMARAS-1 ⏳ (ver §1):** en pausa. Cuadrícula 2×2 y enviar a la TV por DLNA: no antes de que el directo funcione.
-- **ESPEJO-1 ⬜ (sin «Dale» de construir; solo anotada, 3 dic):** duplicar la pantalla del teléfono (Word u otra app) en la TV: `MediaProjection` → H.264 → muxer TS → endpoint en vivo → `TvController` con `NetGuard.noteTv` (R15). Retraso DLNA de varios segundos (medir); apps protegidas salen en negro. Para exponer con ritmo es mejor Smart View. Plan y archivos pedidos en el changelog.
-- **Ideas ofrecidas, no elegidas (⬜ sin «Dale»):** DESPERTADOR-1 (despertador con música), RESUMEN-1 (resumen del mes o año compartible), AUDIOLIBRO-1 (posición y velocidad por archivo en audios largos), ETIQUETAS-1 (editor de etiquetas y carátula de MP3, el más pesado).
-
-## 5. En pausa o descartado (no tocar)
-- **Clave al azar en las URL de la TV:** sin hacer (RED-1 ya filtra por dirección). No tocar sin que Ariel lo pida.
-- ⛔ Ver «Descartado» del changelog: Android Auto y Android TV, libvlc y ffmpeg, subtítulos con IA (cerrado), catch-up, Chromecast y AirPlay, DRM.
-
-## 6. Reglas que no se olvidan
-- **R14:** la transparencia de paneles y diálogos es a propósito. No subir opacidad ni poner fondos sólidos.
-- **R15:** todo lo de TV pasa por `TvController` y listas; cualquier protocolo o TV nuevo debe registrar su IP con `NetGuard.noteTv` antes de mandar una URL.
-- **R2b:** «quiero todo» = todo lo pendiente, sin pedir «Dale».
-- **R4:** no hay compilador de Kotlin aquí; el build de GitHub es la prueba (si falla, pasar el log con `e: file:`).
-- **R8:** cada entrega lleva `CHANGELOG_v<N>.md`, `HISTORIAL_v<N>.md` (mismo número) y la línea B+C.
-
-## 7. Cómo retomar
-Ariel pasa `CHANGELOG_v<N>.md`, `HISTORIAL_v<N>.md` y `PENDIENTES_v<N>.md` (mismo número). El repo es público: la IA puede leer el código desde GitHub.
+## 5. Cómo retomar
+Ariel pasa `EXP_CHANGELOG_v<N>.md`, `EXP_HISTORIAL_v<N>.md` y `EXP_PENDIENTES_v<N>.md` (mismo número). El repo es público: la IA puede leer el código desde GitHub.
