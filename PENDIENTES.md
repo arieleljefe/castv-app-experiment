@@ -1,4 +1,4 @@
-# CASTV EXPERIMENT: PENDIENTES · 3 dic 2026 · exp v1
+# CASTV EXPERIMENT: PENDIENTES · 3 dic 2026 · exp v2
 
 Archivo hermano de `CHANGELOG.md`. Lleva versión como los otros dos (`EXP_PENDIENTES_v<N>.md` en Download, `PENDIENTES.md` en el repo). Nada se hace sin el «Dale» de Ariel (salvo «quiero todo», R2b). Antes de proponer algo, buscarlo en `HISTORIAL` y en el código (R13).
 
@@ -6,11 +6,12 @@ Estados: 🧪 entregado, sin probar · ⬜ por hacer · ⏳ en pausa · ⛔ desc
 
 ## 1. Por probar (🧪)
 - **EXP-1 🧪:** app aparte (`com.castv.app.exp`, «CASTV Exp», versión 0.1), Actualizaciones y «Código fuente» hacia `castv-app-experiment`, acciones `com.castv.app.exp.*`. Probar: build en verde, se instala junto a CASTV, abre, Ajustes › Actualizaciones no ofrece el APK del original.
+- **VLC-1 🧪:** directo de cámaras con libvlc 3.7.6 (`VLC-1.patch`). Probar la Yoosee `.8` (`/onvif1`), «Calidad: ligera», salir y volver, girar el teléfono; Acerca de › Librerías muestra LibVLC y su licencia. Si no abre, pasar las líneas «CAMARA:» y «VLC:» del registro.
 - **Heredado 🧪 del original (sin probar en esta app):** ONDA-1 a ONDA-4 (cortador con onda, subir volumen, tocar la onda, «Oír el final», recordar fundidos), LISTAS-INT-1, PARTES-2, AVISO-FIJO-1, DEV-ICONOS-1/2 y CARPETA-3. Se prueban en CASTV original; aquí solo si Ariel lo pide.
 - **Etiqueta:** sin etiquetas todavía; la primera sería `v0.1` (comprobar con la línea de §2 del changelog, R12). Ariel prefiere subir y probar todo de golpe.
 
 ## 2. Plan libvlc (⬜, orden fijo)
-- **VLC-1 ⬜ (siguiente):** `org.videolan.android:libvlc-all:3.7.6` (LGPL 2.1) en `app/build.gradle`; reglas `-keep org.videolan.**` en `castv-rules.pro`; `CameraViewActivity` abre el directo con libvlc (TCP, buffer corto, Reintentar, mensajes de error); aviso LGPL en Acerca de › Librerías. Archivos: `build.gradle`, `castv-rules.pro`, `CameraViewActivity.kt`, `AboutActivity.kt`. **Prueba decisiva:** la Yoosee `.8` (`/onvif1`) se ve. Revisar antes: plugin de Kotlin del `build.gradle` raíz vs `kotlin-stdlib 2.2.10`, `minSdk`, tamaño del APK.
+- **VLC-1 🧪 (entregado, ver §1):** `org.videolan.android:libvlc-all:3.7.6` (LGPL 2.1) en `app/build.gradle`; reglas `-keep org.videolan.**` en `castv-rules.pro`; `CameraViewActivity` abre el directo con libvlc (TCP, buffer corto, Reintentar, mensajes de error); aviso LGPL en Acerca de › Librerías. Archivos: `build.gradle`, `castv-rules.pro`, `CameraViewActivity.kt`, `AboutActivity.kt`. **Prueba decisiva:** la Yoosee `.8` (`/onvif1`) se ve. Revisar antes: plugin de Kotlin del `build.gradle` raíz vs `kotlin-stdlib 2.2.10`, `minSdk`, tamaño del APK.
 - **VLC-2 ⬜:** libvlc como respaldo del reproductor de video cuando Media3 no puede abrir un archivo.
 - **VLC-3 ⬜:** `VideoPlayerActivity` con libvlc (pistas de audio, subtítulos, velocidad, miniaturas, capítulos), solo si VLC-2 rinde.
 - **VLC-4 ⬜:** audio (`PlayerCore`: gapless, fundido entre pistas, volumen parejo, temporizador). Lo más delicado; solo si hay razón.
