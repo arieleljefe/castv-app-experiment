@@ -107,8 +107,9 @@ dependencies {
     implementation 'androidx.media3:media3-effect:1.3.1'        // [REDUCIR-1] bajar la resolución
     implementation 'androidx.media3:media3-exoplayer:1.3.1'        // [CAMARAS-1] reproductor del directo
     implementation 'androidx.media3:media3-exoplayer-rtsp:1.3.1'   // [CAMARAS-1] cámaras RTSP (misma versión 1.3.1)
-    // [VLC-1] libvlc (LGPL 2.1) para el directo de las cámaras. Se excluye su kotlin-stdlib 2.2.10: el plugin de Kotlin de este proyecto es 1.9.22
-    implementation('org.videolan.android:libvlc-all:3.7.6') {
+    // [VLC-1] libvlc (LGPL 2.1) para el directo de las cámaras. [VLC-1b] 3.7.6 exige compileSdk 36 y AGP 8.2.0 solo llega a 34: se usa 3.5.1
+    // (subir libvlc exige antes subir AGP y compileSdk). Se excluye su kotlin-stdlib: el plugin de Kotlin de este proyecto es 1.9.22
+    implementation('org.videolan.android:libvlc-all:3.5.1') {
         exclude group: 'org.jetbrains.kotlin'
     }
     testImplementation 'junit:junit:4.13.2'   // [TESTS-1]
