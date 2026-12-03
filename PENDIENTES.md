@@ -1,4 +1,4 @@
-# CASTV EXPERIMENT: PENDIENTES · 3 dic 2026 · exp v3
+# CASTV EXPERIMENT: PENDIENTES · 3 dic 2026 · exp v4
 
 Archivo hermano de `CHANGELOG.md`. Lleva versión como los otros dos (`EXP_PENDIENTES_v<N>.md` en Download, `PENDIENTES.md` en el repo). Nada se hace sin el «Dale» de Ariel (salvo «quiero todo», R2b). Antes de proponer algo, buscarlo en `HISTORIAL` y en el código (R13).
 
@@ -6,7 +6,8 @@ Estados: 🧪 entregado, sin probar · ⬜ por hacer · ⏳ en pausa · ⛔ desc
 
 ## 1. Por probar (🧪)
 - **EXP-1 🧪:** app aparte (`com.castv.app.exp`, «CASTV Exp», versión 0.1), Actualizaciones y «Código fuente» hacia `castv-app-experiment`, acciones `com.castv.app.exp.*`. Probar: build en verde, se instala junto a CASTV, abre, Ajustes › Actualizaciones no ofrece el APK del original.
-- **VLC-1 ❌ / VLC-1b 🧪:** VLC-1 (libvlc 3.7.6) falló el build: exige `compileSdk` 36 y AGP 8.2.0 llega a 34. VLC-1b (`VLC-1b.patch`) baja a libvlc 3.5.1. Probar cuando salga en verde: directo de cámaras con libvlc. Probar la Yoosee `.8` (`/onvif1`), «Calidad: ligera», salir y volver, girar el teléfono; Acerca de › Librerías muestra LibVLC y su licencia. Si no abre, pasar las líneas «CAMARA:» y «VLC:» del registro.
+- **VLC-1c 🧪:** botón «Decodificador: hardware/software», tamaño de ventana nunca 0 y diagnóstico del video (`VLC-1c.patch`). Probar la Yoosee: ¿se ve la imagen? con hardware y con software; pasar las líneas «CAMARA:» y «VLC:».
+- **VLC-1 ❌ / VLC-1b (build ✅, imagen negra):** VLC-1 (libvlc 3.7.6) falló el build: exige `compileSdk` 36 y AGP 8.2.0 llega a 34. VLC-1b (`VLC-1b.patch`) baja a libvlc 3.5.1. Probar cuando salga en verde: directo de cámaras con libvlc. Probar la Yoosee `.8` (`/onvif1`), «Calidad: ligera», salir y volver, girar el teléfono; Acerca de › Librerías muestra LibVLC y su licencia. Si no abre, pasar las líneas «CAMARA:» y «VLC:» del registro.
 - **Heredado 🧪 del original (sin probar en esta app):** ONDA-1 a ONDA-4 (cortador con onda, subir volumen, tocar la onda, «Oír el final», recordar fundidos), LISTAS-INT-1, PARTES-2, AVISO-FIJO-1, DEV-ICONOS-1/2 y CARPETA-3. Se prueban en CASTV original; aquí solo si Ariel lo pide.
 - **Etiqueta:** sin etiquetas todavía; la primera sería `v0.1` (comprobar con la línea de §2 del changelog, R12). Ariel prefiere subir y probar todo de golpe.
 

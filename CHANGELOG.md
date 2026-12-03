@@ -1,4 +1,4 @@
-# CASTV EXPERIMENT: CHANGELOG (cerebro) · exp v3
+# CASTV EXPERIMENT: CHANGELOG (cerebro) · exp v4
 
 **Para retomar: Ariel pasa los TRES archivos con el mismo número: `EXP_CHANGELOG_v<N>.md`, `EXP_HISTORIAL_v<N>.md` y `EXP_PENDIENTES_v<N>.md`.** Llevan el prefijo `EXP_` para no mezclarlos con los de CASTV original (`CHANGELOG_v811.md`, etc.), que viven en la misma carpeta Download. En el repo experimental se guardan como `CHANGELOG.md`, `HISTORIAL.md` y `PENDIENTES.md`.
 
@@ -84,7 +84,14 @@ cd ~/castv-nuevo/castv-experiment && git remote add original https://github.com/
 
 ### ▶ RETOMAR AQUÍ (3 dic 2026)
 
-- **▶ ESTADO ACTUAL (3 dic; Ariel pasó el log del build de VLC-1: FALLÓ). LEER ESTO PRIMERO:**
+- **▶ ESTADO ACTUAL (3 dic; Ariel: «Ya funciona y probé, pero después de que carga la cámara se queda en negro»). LEER ESTO PRIMERO:**
+  - **VLC-1b ✅ en lo técnico, ❌ en la imagen:** el build salió en verde con `libvlc-all:3.5.1` (la API de libvlc escrita en VLC-1 compila) y la app instalada conecta con la Yoosee y llega al estado «reproduciendo», pero la pantalla queda NEGRA. No se sabe todavía si es el decodificador (H.265 por hardware) o el tamaño de la ventana de video.
+  - **VLC-1c 🧪 entregado (`VLC-1c.patch`, solo `CameraViewActivity.kt` +47 −4; `git apply --check` OK sobre VLC-1b aplicado; sin compilador, R4):** (1) botón nuevo **«Decodificador: hardware/software»** abajo, que se recuerda (`castv_cam_vlc`, clave `hw`) y reinicia el directo, para comparar; en software se añade `:avcodec-hw=none`; (2) `syncWindow()`: el tamaño de ventana que se le da a libvlc nunca es 0 (antes, al arrancar, la pantalla aún no tenía tamaño y se le pasaba 0×0, causa sospechosa del negro) y se vuelve a enviar en cada ajuste y tras el primer layout; (3) diagnóstico: líneas «CAMARA: video AxB · ventana CxD» y, a los 4 s de reproducir, hasta 20 líneas «VLC:» sobre vout, decodificador y códec.
+  - **Cómo probar:** abrir la Yoosee; si sale negro, tocar «Decodificador: software» (y viceversa) y esperar unos segundos. Después Ajustes › Avanzado › Ver registro y pasar las líneas «CAMARA:» y «VLC:». Probar también «Calidad: ligera».
+  - **Si sigue negro con software:** probar el flujo secundario (`/onvif2`, H.264) y, si hace falta, cambiar `SurfaceView` por `TextureView` con libvlc (VLC-1d).
+  - **Documentos:** exp v4 sustituyen a exp v3.
+
+- **▶ ESTADO ANTERIOR (3 dic; Ariel pasó el log del build de VLC-1: FALLÓ). LEER ESTO PRIMERO:**
   - **VLC-1 ❌ (build rojo, paso «Pruebas automáticas», tarea `checkDebugAarMetadata`):** `libvlc-all:3.7.6` exige compilar contra la API 36 o más, el proyecto usa `compileSdk 34` y el plugin de Android (AGP 8.2.0) solo admite hasta 34. No fue un error de código Kotlin: la API de libvlc aún no se ha comprobado. Error mío: avisé del `minSdk` y de Kotlin, pero no comprobé el `compileSdk` que exige esa versión.
   - **VLC-1b 🧪 entregado (`VLC-1b.patch`; `git apply --check` OK sobre VLC-1 aplicado; sin compilador, R4):** baja a `libvlc-all:3.5.1` (de la época de `compileSdk` 33 y 34) y corrige la línea de Acerca de › Librerías («LibVLC para Android 3.5.1»). Sin otros cambios. Si 3.5.1 tampoco compila o no existe en Maven Central, el log lo dirá; el plan B es subir AGP, Gradle y `compileSdk` (ver abajo).
   - **Plan B (solo si hace falta, un paso aparte, EXP-2):** subir AGP (8.9 o más), el Gradle del wrapper y `compileSdk 36`. Toca todo el build (Whisper/CMake, R8, lint): se haría solo con el build de `main` en verde antes y un parche propio. Es también el camino para usar `libvlc-all:3.7.6` más adelante.
